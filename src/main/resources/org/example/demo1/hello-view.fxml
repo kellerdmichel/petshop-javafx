@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="org.example.demo1.HelloController">
+
+    <top>
+        <VBox spacing="6" style="-fx-background-color: #1e3a5f; -fx-padding: 14 20;">
+            <Label text="Pet Shop — Sistema de Gestão e Atendimentos"
+                   style="-fx-text-fill: white; -fx-font-size: 18px; -fx-font-weight: bold;"/>
+            <HBox spacing="20">
+                <Label fx:id="lblTotalClientes" style="-fx-text-fill: #d9e8f5;"/>
+                <Label fx:id="lblTotalPets" style="-fx-text-fill: #d9e8f5;"/>
+                <Label fx:id="lblTotalAtendimentos" style="-fx-text-fill: #d9e8f5;"/>
+                <Label fx:id="lblFaturamentoFiltrado" style="-fx-text-fill: #a7f3d0; -fx-font-weight: bold;"/>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+            <!-- ABA 1: FLUXO PRINCIPAL DE ATENDIMENTOS -->
+            <Tab text="Atendimentos">
+                <HBox spacing="14">
+                    <padding>
+                        <Insets top="14" right="14" bottom="14" left="14"/>
+                    </padding>
+
+                    <VBox spacing="10" prefWidth="360">
+                        <Label text="Novo / Editar Atendimento" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+
+                        <Label text="Pet:"/>
+                        <ComboBox fx:id="cbPetAtendimento" maxWidth="Infinity" promptText="Selecione o pet"/>
+
+                        <Label text="Data:"/>
+                        <DatePicker fx:id="dpDataAtendimento" maxWidth="Infinity"/>
+
+                        <Label text="Status:"/>
+                        <ComboBox fx:id="cbStatusAtendimento" maxWidth="Infinity"/>
+
+                        <Label text="Serviços (Ctrl/Shift para múltiplos):"/>
+                        <ListView fx:id="listServicosDisponiveis" prefHeight="140"/>
+
+                        <Label fx:id="lblPreviaTotalAtendimento" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
+
+                        <Label text="Observações:"/>
+                        <TextArea fx:id="txtObsAtendimento" prefRowCount="2" wrapText="true"/>
+
+                        <HBox spacing="8">
+                            <Button fx:id="btnRegistrarAtendimento" text="Salvar Atendimento" onAction="#onRegistrarAtendimento"/>
+                            <Button fx:id="btnExcluirAtendimento" text="Excluir" onAction="#onExcluirAtendimento"/>
+                            <Button text="Limpar" onAction="#onLimparAtendimento"/>
+                        </HBox>
+                    </VBox>
+
+                    <VBox spacing="10" HBox.hgrow="ALWAYS">
+                        <HBox spacing="10" alignment="CENTER_LEFT">
+                            <Label text="Histórico de Atendimentos" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Label text="Filtrar status:"/>
+                            <ComboBox fx:id="cbFiltroStatusAtendimento" prefWidth="150"/>
+                        </HBox>
+
+                        <TableView fx:id="tabelaAtendimentos" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colAtendId" text="ID" prefWidth="50"/>
+                                <TableColumn fx:id="colAtendData" text="Data" prefWidth="105"/>
+                                <TableColumn fx:id="colAtendPet" text="Pet" prefWidth="120"/>
+                                <TableColumn fx:id="colAtendServicos" text="Serviços" prefWidth="190"/>
+                                <TableColumn fx:id="colAtendStatus" text="Status" prefWidth="110"/>
+                                <TableColumn fx:id="colAtendTotal" text="Total (R$)" prefWidth="95"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </HBox>
+            </Tab>
+
+            <!-- ABA 2: CRUD DE TUTORES -->
+            <Tab text="Tutores">
+                <HBox spacing="14">
+                    <padding>
+                        <Insets top="14" right="14" bottom="14" left="14"/>
+                    </padding>
+
+                    <VBox spacing="10" prefWidth="330">
+                        <Label text="Cadastro de Tutor" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+
+                        <Label text="Nome completo:"/>
+                        <TextField fx:id="txtNomeCliente" promptText="Ex.: Ana Paula Souza"/>
+
+                        <Label text="Telefone:"/>
+                        <TextField fx:id="txtTelefoneCliente" promptText="Ex.: (55) 99999-0000"/>
+
+                        <Label text="Observações:"/>
+                        <TextArea fx:id="txtObsCliente" prefRowCount="3" wrapText="true"/>
+
+                        <HBox spacing="8">
+                            <Button fx:id="btnSalvarCliente" text="Salvar" onAction="#onSalvarCliente"/>
+                            <Button fx:id="btnExcluirCliente" text="Excluir" onAction="#onExcluirCliente"/>
+                            <Button text="Limpar" onAction="#onLimparCliente"/>
+                        </HBox>
+                    </VBox>
+
+                    <VBox spacing="10" HBox.hgrow="ALWAYS">
+                        <TextField fx:id="txtFiltroCliente" promptText="Pesquisar tutor por nome ou telefone..."/>
+                        <TableView fx:id="tabelaClientes" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colClienteId" text="ID" prefWidth="60"/>
+                                <TableColumn fx:id="colClienteNome" text="Nome" prefWidth="240"/>
+                                <TableColumn fx:id="colClienteTelefone" text="Telefone" prefWidth="160"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </HBox>
+            </Tab>
+
+            <!-- ABA 3: CRUD DE PETS -->
+            <Tab text="Pets">
+                <HBox spacing="14">
+                    <padding>
+                        <Insets top="14" right="14" bottom="14" left="14"/>
+                    </padding>
+
+                    <VBox spacing="10" prefWidth="330">
+                        <Label text="Cadastro de Pet" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
+
+                        <Label text="Nome do pet:"/>
+                        <TextField fx:id="txtNomePet" promptText="Ex.: Thor"/>
+
+                        <Label text="Espécie:"/>
+                        <TextField fx:id="txtEspeciePet" promptText="Ex.: Cachorro, Gato"/>
+
+                        <Label text="Raça:"/>
+                        <TextField fx:id="txtRacaPet" promptText="Ex.: Golden Retriever, SRD"/>
+
+                        <Label text="Peso (kg):"/>
+                        <TextField fx:id="txtPesoPet" promptText="Ex.: 18.5"/>
+
+                        <Label text="Tutor:"/>
+                        <ComboBox fx:id="cbTutorPet" maxWidth="Infinity" promptText="Selecione o tutor"/>
+
+                        <HBox spacing="8">
+                            <Button fx:id="btnSalvarPet" text="Salvar" onAction="#onSalvarPet"/>
+                            <Button fx:id="btnExcluirPet" text="Excluir" onAction="#onExcluirPet"/>
+                            <Button text="Limpar" onAction="#onLimparPet"/>
+                        </HBox>
+                    </VBox>
+
+                    <VBox spacing="10" HBox.hgrow="ALWAYS">
+                        <TextField fx:id="txtFiltroPet" promptText="Pesquisar pet por nome, espécie ou tutor..."/>
+                        <TableView fx:id="tabelaPets" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="colPetId" text="ID" prefWidth="50"/>
+                                <TableColumn fx:id="colPetNome" text="Nome" prefWidth="120"/>
+                                <TableColumn fx:id="colPetEspecie" text="Espécie" prefWidth="100"/>
+                                <TableColumn fx:id="colPetRaca" text="Raça" prefWidth="130"/>
+                                <TableColumn fx:id="colPetPeso" text="Peso (kg)" prefWidth="85"/>
+                                <TableColumn fx:id="colPetTutor" text="Tutor" prefWidth="150"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                </HBox>
+            </Tab>
+        </TabPane>
+    </center>
+</BorderPane>
