@@ -42,8 +42,11 @@
                         <Label text="Status:"/>
                         <ComboBox fx:id="cbStatusAtendimento" maxWidth="Infinity"/>
 
-                        <Label text="Serviços (Ctrl/Shift para múltiplos):"/>
+                        <Label text="Serviços / Ações (marque quantos desejar):"/>
                         <ListView fx:id="listServicosDisponiveis" prefHeight="140"/>
+
+                        <Label fx:id="lblServicosSelecionados" wrapText="true"
+                               style="-fx-text-fill: #1e3a5f; -fx-font-style: italic;"/>
 
                         <Label fx:id="lblPreviaTotalAtendimento" style="-fx-font-weight: bold; -fx-font-size: 13px;"/>
 
@@ -90,7 +93,7 @@
                         <Label text="Cadastro de Tutor" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
 
                         <Label text="Nome completo:"/>
-                        <TextField fx:id="txtNomeCliente" promptText="Ex.: Ana Paula Souza"/>
+                        <TextField fx:id="txtNomeCliente" promptText="Ex.: Daltro Luiz Keller"/>
 
                         <Label text="Telefone:"/>
                         <TextField fx:id="txtTelefoneCliente" promptText="Ex.: (55) 99999-0000"/>
@@ -129,7 +132,7 @@
                         <Label text="Cadastro de Pet" style="-fx-font-size: 15px; -fx-font-weight: bold;"/>
 
                         <Label text="Nome do pet:"/>
-                        <TextField fx:id="txtNomePet" promptText="Ex.: Thor"/>
+                        <TextField fx:id="txtNomePet" promptText="Ex.: Loro"/>
 
                         <Label text="Espécie:"/>
                         <TextField fx:id="txtEspeciePet" promptText="Ex.: Cachorro, Gato"/>

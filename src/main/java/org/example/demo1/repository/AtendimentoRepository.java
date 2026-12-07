@@ -9,7 +9,9 @@ import org.example.demo1.persistencia.JpaUtil;
 import org.example.demo1.persistencia.PersistenciaException;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 public class AtendimentoRepository {
 
@@ -17,7 +19,11 @@ public class AtendimentoRepository {
         EntityManager em = JpaUtil.getEntityManager();
         try {
             return em.createQuery(
-                    "SELECT DISTINCT a FROM Atendimento a JOIN FETCH a.pet p JOIN FETCH p.tutor ORDER BY a.dataAtendimento DESC, a.id DESC",
+                    "SELECT DISTINCT a FROM Atendimento a " +
+                            "JOIN FETCH a.pet p " +
+                            "JOIN FETCH p.tutor " +
+                            "LEFT JOIN FETCH a.servicos " +
+                            "ORDER BY a.dataAtendimento DESC, a.id DESC",
                     Atendimento.class
             ).getResultList();
         } catch (Exception ex) {
@@ -39,13 +45,26 @@ public class AtendimentoRepository {
             }
             atendimento.setPet(petGerenciado);
 
-            List<Servico> servicosGerenciados = new ArrayList<>();
+            // Evita duplicar o mesmo serviço caso seja passado mais de uma vez
+            Set<Long> idsServicos = new LinkedHashSet<>();
             for (Servico s : atendimento.getServicos()) {
-                Servico servicoGerenciado = em.find(Servico.class, s.getId());
+                if (s != null && s.getId() != null) {
+                    idsServicos.add(s.getId());
+                }
+            }
+
+            List<Servico> servicosGerenciados = new ArrayList<>();
+            for (Long idServico : idsServicos) {
+                Servico servicoGerenciado = em.find(Servico.class, idServico);
                 if (servicoGerenciado != null) {
                     servicosGerenciados.add(servicoGerenciado);
                 }
             }
+
+            if (servicosGerenciados.isEmpty()) {
+                throw new PersistenciaException("Selecione ao menos um serviço válido para o atendimento.");
+            }
+
             atendimento.setServicos(servicosGerenciados);
             atendimento.recalcularTotal();
 

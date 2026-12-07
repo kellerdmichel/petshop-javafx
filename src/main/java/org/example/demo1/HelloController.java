@@ -1,11 +1,14 @@
 package org.example.demo1;
 
 import javafx.beans.binding.Bindings;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.control.cell.CheckBoxListCell;
 import javafx.scene.control.cell.PropertyValueFactory;
 import org.example.demo1.model.Atendimento;
 import org.example.demo1.model.Cliente;
@@ -20,10 +23,7 @@ import org.example.demo1.repository.ServicoRepository;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.LocalDate;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Locale;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class HelloController {
@@ -100,6 +100,8 @@ public class HelloController {
     @FXML
     private ListView<Servico> listServicosDisponiveis;
     @FXML
+    private Label lblServicosSelecionados;
+    @FXML
     private Label lblPreviaTotalAtendimento;
     @FXML
     private Label lblTotalAtendimentos;
@@ -136,6 +138,10 @@ public class HelloController {
     private final ObservableList<Servico> servicosObs = FXCollections.observableArrayList();
     private final ObservableList<Atendimento> atendimentosObs = FXCollections.observableArrayList();
 
+    // Gatilho observável atualizado sempre que alguma caixinha de serviço muda
+    private final BooleanProperty gatilhoSelecaoServicos = new SimpleBooleanProperty(false);
+    private final Map<Servico, BooleanProperty> estadoCheckboxes = new LinkedHashMap<>();
+
     private Cliente clienteSelecionado;
     private Pet petSelecionado;
     private Atendimento atendimentoSelecionado;
@@ -143,7 +149,7 @@ public class HelloController {
     @FXML
     public void initialize() {
         configurarColunas();
-        configurarSelecaoMultiplaServicos();
+        configurarListaServicosComCheckbox();
         configurarBindingsEListeners();
         configurarCombos();
 
@@ -177,13 +183,19 @@ public class HelloController {
         colAtendTotal.setCellValueFactory(new PropertyValueFactory<>("valorTotal"));
         tabelaAtendimentos.setItems(atendimentosObs);
 
-        cbTutorPet.setItems(petsObs.isEmpty() ? FXCollections.observableArrayList() : FXCollections.observableArrayList());
         cbTutorPet.setItems(FXCollections.observableArrayList());
         listServicosDisponiveis.setItems(servicosObs);
     }
 
-    private void configurarSelecaoMultiplaServicos() {
-        listServicosDisponiveis.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+    private void configurarListaServicosComCheckbox() {
+        listServicosDisponiveis.setCellFactory(CheckBoxListCell.forListView(servico -> {
+            BooleanProperty prop = estadoCheckboxes.computeIfAbsent(servico, s -> {
+                BooleanProperty bp = new SimpleBooleanProperty(false);
+                bp.addListener((obs, oldVal, newVal) -> gatilhoSelecaoServicos.set(!gatilhoSelecaoServicos.get()));
+                return bp;
+            });
+            return prop;
+        }));
     }
 
     private void configurarCombos() {
@@ -196,30 +208,41 @@ public class HelloController {
     }
 
     private void configurarBindingsEListeners() {
-        // Bindings de contagem de registros
         lblTotalClientes.textProperty().bind(Bindings.concat("Tutores: ", Bindings.size(clientesObs)));
         lblTotalPets.textProperty().bind(Bindings.concat("Pets: ", Bindings.size(petsObs)));
         lblTotalAtendimentos.textProperty().bind(Bindings.concat("Atendimentos: ", Bindings.size(atendimentosObs)));
 
-        // Habilitar exclusão apenas quando houver item selecionado
         btnExcluirCliente.disableProperty().bind(tabelaClientes.getSelectionModel().selectedItemProperty().isNull());
         btnExcluirPet.disableProperty().bind(tabelaPets.getSelectionModel().selectedItemProperty().isNull());
         btnExcluirAtendimento.disableProperty().bind(tabelaAtendimentos.getSelectionModel().selectedItemProperty().isNull());
 
-        // Binding calculado da prévia do valor do atendimento conforme serviços selecionados
-        ObservableList<Servico> selecionadosServicos = listServicosDisponiveis.getSelectionModel().getSelectedItems();
+        // Binding calculado do valor total dos serviços marcados
         lblPreviaTotalAtendimento.textProperty().bind(Bindings.createStringBinding(
                 () -> {
-                    BigDecimal soma = selecionadosServicos.stream()
+                    BigDecimal soma = obterServicosMarcados().stream()
                             .map(Servico::getPreco)
-                            .filter(p -> p != null)
+                            .filter(Objects::nonNull)
                             .reduce(BigDecimal.ZERO, BigDecimal::add);
                     return "Total previsto: " + MOEDA_BR.format(soma);
                 },
-                selecionadosServicos
+                gatilhoSelecaoServicos
         ));
 
-        // Listeners para seleção nas tabelas e filtros reativos
+        // Binding exibindo quais ações/serviços estão marcados no momento
+        lblServicosSelecionados.textProperty().bind(Bindings.createStringBinding(
+                () -> {
+                    List<Servico> marcados = obterServicosMarcados();
+                    if (marcados.isEmpty()) {
+                        return "Ações selecionadas: nenhuma";
+                    }
+                    String nomes = marcados.stream()
+                            .map(Servico::getNome)
+                            .collect(Collectors.joining(" + "));
+                    return "Ações selecionadas: " + nomes;
+                },
+                gatilhoSelecaoServicos
+        ));
+
         tabelaClientes.getSelectionModel().selectedItemProperty().addListener((obs, antigo, novo) -> {
             clienteSelecionado = novo;
             if (novo != null) {
@@ -247,6 +270,21 @@ public class HelloController {
                 dpDataAtendimento.setValue(novo.getDataAtendimento());
                 cbStatusAtendimento.setValue(novo.getStatus());
                 txtObsAtendimento.setText(novo.getObservacoes() != null ? novo.getObservacoes() : "");
+
+                Set<Long> idsDoAtendimento = novo.getServicos().stream()
+                        .map(Servico::getId)
+                        .filter(Objects::nonNull)
+                        .collect(Collectors.toSet());
+
+                for (Servico s : servicosObs) {
+                    BooleanProperty bp = estadoCheckboxes.computeIfAbsent(s, k -> {
+                        BooleanProperty novoBp = new SimpleBooleanProperty(false);
+                        novoBp.addListener((o, oldV, newV) -> gatilhoSelecaoServicos.set(!gatilhoSelecaoServicos.get()));
+                        return novoBp;
+                    });
+                    bp.set(s.getId() != null && idsDoAtendimento.contains(s.getId()));
+                }
+                gatilhoSelecaoServicos.set(!gatilhoSelecaoServicos.get());
             }
         });
 
@@ -255,6 +293,20 @@ public class HelloController {
         cbFiltroStatusAtendimento.valueProperty().addListener((obs, oldVal, newVal) -> filtrarAtendimentos());
 
         atendimentosObs.addListener((ListChangeListener<Atendimento>) c -> atualizarFaturamentoFiltrado());
+    }
+
+    private List<Servico> obterServicosMarcados() {
+        return servicosObs.stream()
+                .filter(s -> {
+                    BooleanProperty bp = estadoCheckboxes.get(s);
+                    return bp != null && bp.get();
+                })
+                .collect(Collectors.toList());
+    }
+
+    private void limparCheckboxesServicos() {
+        estadoCheckboxes.values().forEach(bp -> bp.set(false));
+        gatilhoSelecaoServicos.set(!gatilhoSelecaoServicos.get());
     }
 
     private void carregarTodosDados() {
@@ -266,7 +318,15 @@ public class HelloController {
         petsObs.setAll(pets);
         cbPetAtendimento.setItems(FXCollections.observableArrayList(pets));
 
-        servicosObs.setAll(servicoRepository.listarTodos());
+        List<Servico> servicos = servicoRepository.listarTodos();
+        for (Servico s : servicos) {
+            estadoCheckboxes.computeIfAbsent(s, k -> {
+                BooleanProperty bp = new SimpleBooleanProperty(false);
+                bp.addListener((obs, oldVal, newVal) -> gatilhoSelecaoServicos.set(!gatilhoSelecaoServicos.get()));
+                return bp;
+            });
+        }
+        servicosObs.setAll(servicos);
 
         List<Atendimento> atendimentos = atendimentoRepository.listarTodos();
         atendimentosObs.setAll(atendimentos);
@@ -285,6 +345,11 @@ public class HelloController {
             return;
         }
 
+        if (!telefoneCelularValido(telefone)) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Número Inválido", "O número de celular é inválido. Digite apenas números com DDD (10 ou 11 dígitos).");
+            return;
+        }
+
         try {
             Cliente alvo = (clienteSelecionado != null) ? clienteSelecionado : new Cliente();
             alvo.setNome(nome);
@@ -298,6 +363,15 @@ public class HelloController {
         } catch (PersistenciaException ex) {
             mostrarAlerta(Alert.AlertType.ERROR, "Erro ao Salvar", ex.getMessage());
         }
+    }
+
+    private boolean telefoneCelularValido(String telefone) {
+        // Rejeita se contiver letras ou símbolos diferentes de espaços, parênteses, traço e ponto
+        if (!telefone.matches("[0-9()\\s.-]+")) {
+            return false;
+        }
+        String apenasDigitos = telefone.replaceAll("\\D", "");
+        return apenasDigitos.length() == 10 || apenasDigitos.length() == 11;
     }
 
     @FXML
@@ -414,7 +488,7 @@ public class HelloController {
         LocalDate data = dpDataAtendimento.getValue();
         String status = cbStatusAtendimento.getValue();
         String obs = txtObsAtendimento.getText() != null ? txtObsAtendimento.getText().trim() : "";
-        List<Servico> selecionados = new java.util.ArrayList<>(listServicosDisponiveis.getSelectionModel().getSelectedItems());
+        List<Servico> selecionados = obterServicosMarcados();
 
         if (pet == null) {
             mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "Selecione um pet para o atendimento.");
@@ -425,7 +499,7 @@ public class HelloController {
             return;
         }
         if (selecionados.isEmpty()) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "Selecione pelo menos um serviço na lista.");
+            mostrarAlerta(Alert.AlertType.WARNING, "Atenção", "Marque pelo menos um serviço/ação na lista.");
             return;
         }
 
@@ -440,7 +514,7 @@ public class HelloController {
             atendimentoRepository.salvarComRelacionamentos(alvo);
             limparFormularioAtendimento();
             carregarTodosDados();
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Atendimento Registrado", "Atendimento e serviços salvos com sucesso!");
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Atendimento Registrado", "Atendimento com os serviços selecionados foi salvo com sucesso!");
         } catch (PersistenciaException ex) {
             mostrarAlerta(Alert.AlertType.ERROR, "Erro na Transação", ex.getMessage());
         }
@@ -476,7 +550,7 @@ public class HelloController {
         dpDataAtendimento.setValue(LocalDate.now());
         cbStatusAtendimento.getSelectionModel().select("Agendado");
         txtObsAtendimento.clear();
-        listServicosDisponiveis.getSelectionModel().clearSelection();
+        limparCheckboxesServicos();
     }
 
     // --- Lambdas e Streams para Pesquisa, Filtro e Totais ---
@@ -519,7 +593,7 @@ public class HelloController {
         BigDecimal total = atendimentosObs.stream()
                 .filter(a -> !"Cancelado".equalsIgnoreCase(a.getStatus()))
                 .map(Atendimento::getValorTotal)
-                .filter(v -> v != null)
+                .filter(Objects::nonNull)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         lblFaturamentoFiltrado.setText("Receita (não cancelados): " + MOEDA_BR.format(total));
     }
