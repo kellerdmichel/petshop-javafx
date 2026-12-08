@@ -121,7 +121,9 @@ demo1/
 
 Bash
 git clone https://github.com/kellerdmichel/petshop-javafx.git
+
 cd [petshop-javafx]
+
 Abrir no IntelliJ IDEA:
 
 Abra a pasta do projeto no IntelliJ IDEA com JDK 21 configurado.
@@ -136,26 +138,7 @@ Execute a classe Launcher (src/main/java/org/example/demo1/Launcher.java).
 
 ---
 
-
-🚀 8. Instruções para Configurar e Executar
-Clonar o repositório:
-
-Bash
-git clone [https://github.com/](https://github.com/)[kellerdmichel]/[petshop-javafx].git
-cd [petshop-javafx]
-Abrir no IntelliJ IDEA:
-
-Abra a pasta do projeto no IntelliJ IDEA com JDK 21 configurado.
-
-Aguarde o Maven baixar as dependências do pom.xml (ou clique com o botão direito em pom.xml -> Maven -> Sync Project).
-
-Compilar e rodar:
-
-Compile com Build Project (Ctrl + F9).
-
-Execute a classe Launcher (src/main/java/org/example/demo1/Launcher.java).
-
-🗄️ 9. Informações sobre o Banco de Dados
+## 🗄️ 8. Informações sobre o Banco de Dados
 A aplicação utiliza SQLite em arquivo local (petshop.db), configurado em src/main/resources/META-INF/persistence.xml com jdbc:sqlite:petshop.db e hibernate.hbm2ddl.auto definido como update.
 
 Tabelas geradas/gerenciadas pelo Hibernate:
@@ -171,5 +154,10 @@ atendimentos — atendimentos vinculados ao pet (@ManyToOne) e valor total
 atendimento_servicos — tabela de junção para múltiplos serviços por atendimento (@ManyToMany)
 
 Arquivos de banco locais (*.db, *.db-journal) e diretórios de compilação (target/) estão listados no .gitignore.
+
+---
+
+
+
 
 
