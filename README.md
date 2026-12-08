@@ -12,6 +12,8 @@
 
 </div>
 
+<img width="715" height="953" alt="image" src="https://github.com/user-attachments/assets/d9881b4e-6414-416e-860c-9bd4bef7dc87" />
+
 ---
 
 ## 📑 Sumário
