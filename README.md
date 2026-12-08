@@ -138,7 +138,7 @@ Execute a classe Launcher (src/main/java/org/example/demo1/Launcher.java).
 
 ---
 
-## 🗄️ 8. Informações sobre o Banco de Dados
+## 🗄️ 9. Informações sobre o Banco de Dados
 A aplicação utiliza SQLite em arquivo local (petshop.db), configurado em src/main/resources/META-INF/persistence.xml com jdbc:sqlite:petshop.db e hibernate.hbm2ddl.auto definido como update.
 
 Tabelas geradas/gerenciadas pelo Hibernate:
