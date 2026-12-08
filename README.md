@@ -114,6 +114,29 @@ demo1/
 └── README.md
 ```
 
+---
+
+## 🚀 8. Instruções para Configurar e Executar
+**Clonar o repositório:**
+
+Bash
+git clone [https://github.com/](https://github.com/)[kellerdmichel]/[petshop-javafx].git
+cd [petshop-javafx]
+Abrir no IntelliJ IDEA:
+
+Abra a pasta do projeto no IntelliJ IDEA com JDK 21 configurado.
+
+Aguarde o Maven baixar as dependências do pom.xml (ou clique com o botão direito em pom.xml -> Maven -> Sync Project).
+
+Compilar e rodar:
+
+Compile com Build Project (Ctrl + F9).
+
+Execute a classe Launcher (src/main/java/org/example/demo1/Launcher.java).
+
+---
+
+
 🚀 8. Instruções para Configurar e Executar
 Clonar o repositório:
 
