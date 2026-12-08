@@ -12,7 +12,9 @@
 
 </div>
 
-<img width="715" height="953" alt="image" src="https://github.com/user-attachments/assets/d9881b4e-6414-416e-860c-9bd4bef7dc87" />
+<p align="center">
+  <img width="1913" height="822" alt="image" src="https://github.com/user-attachments/assets/2df742de-ff9f-425f-99e8-ca4eb20dc9f0" />
+</p>
 
 ---
 
