@@ -13,7 +13,7 @@
 </div>
 
 <p align="center">
-  <img width="1913" height="822" alt="image" src="https://github.com/user-attachments/assets/2df742de-ff9f-425f-99e8-ca4eb20dc9f0" />
+  <img width="1915" height="821" alt="image" src="https://github.com/user-attachments/assets/19949d2f-0ee3-478b-a028-3ee9e85c30cb" />
 </p>
 
 ---
