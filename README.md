@@ -157,7 +157,58 @@ Arquivos de banco locais (*.db, *.db-journal) e diretórios de compilação (tar
 
 ---
 
+## 🖼️ 10. Prints das Principais Telas
 
 
+---
 
 
+## 📐 11. Diagrama de Classes
+
+
+classDiagram
+
+    class Cliente {
+        -Long id
+        -String nome
+        -String telefone
+        -String observacoes
+        -List~Pet~ pets
+    }
+    
+    class Pet {
+        -Long id
+        -String nome
+        -String especie
+        -String raca
+        -double pesoKg
+        -Cliente tutor
+    }
+
+    class Servico {
+        -Long id
+        -String nome
+        -BigDecimal preco
+    }
+
+    class Atendimento {
+        -Long id
+        -LocalDate dataAtendimento
+        -String status
+        -String observacoes
+        -BigDecimal valorTotal
+        -Pet pet
+        -List~Servico~ servicos
+        +recalcularTotal() void
+    }
+
+    Cliente "1" --> "0..*" Pet : tutor
+    Pet "1" --> "0..*" Atendimento : pet
+    Atendimento "0..*" --> "0..*" Servico : servicos
+
+---
+
+## 🎥 12. Vídeo de Apresentação
+
+
+---
