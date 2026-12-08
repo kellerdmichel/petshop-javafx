@@ -120,7 +120,7 @@ demo1/
 **Clonar o repositório:**
 
 Bash
-git clone [https://github.com/](https://github.com/)[kellerdmichel]/[petshop-javafx].git
+git clone https://github.com/kellerdmichel/petshop-javafx.git
 cd [petshop-javafx]
 Abrir no IntelliJ IDEA:
 
