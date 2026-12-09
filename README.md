@@ -163,12 +163,28 @@ Arquivos de banco locais (*.db, *.db-journal) e diretórios de compilação (tar
 
 ## 🖼️ 10. Prints das Principais Telas
 
+**Aba Pets:**
+<p align="center">
+<img width="1917" height="1017" alt="image" src="https://github.com/user-attachments/assets/c18f7606-6ad5-45fb-9ab2-5c9c19539091" />
+</p>
+
+**Aba Tutores:**
+<p align="center">
+  <img width="1918" height="1015" alt="image" src="https://github.com/user-attachments/assets/a3c8bb29-9d3e-476f-a808-c8b596e22348" />
+
+</p>
+
+**Aba Agendamento:**
+<p align="center">
+  <img width="1918" height="1020" alt="image" src="https://github.com/user-attachments/assets/5a79e62d-dadd-48c9-907d-143da7f63652" />
+</p>
+
+
 
 ---
 
 
 ## 📐 11. Diagrama de Classes
-
 
 <p align="center">
    <img width="1152" height="864" alt="image" src="https://github.com/user-attachments/assets/f52d26b6-96f2-462a-ad75-677c4863fa1f" />
