@@ -170,45 +170,9 @@ Arquivos de banco locais (*.db, *.db-journal) e diretórios de compilação (tar
 ## 📐 11. Diagrama de Classes
 
 
-classDiagram
-
-    class Cliente {
-        -Long id
-        -String nome
-        -String telefone
-        -String observacoes
-        -List~Pet~ pets
-    }
-    
-    class Pet {
-        -Long id
-        -String nome
-        -String especie
-        -String raca
-        -double pesoKg
-        -Cliente tutor
-    }
-
-    class Servico {
-        -Long id
-        -String nome
-        -BigDecimal preco
-    }
-
-    class Atendimento {
-        -Long id
-        -LocalDate dataAtendimento
-        -String status
-        -String observacoes
-        -BigDecimal valorTotal
-        -Pet pet
-        -List~Servico~ servicos
-        +recalcularTotal() void
-    }
-
-    Cliente "1" --> "0..*" Pet : tutor
-    Pet "1" --> "0..*" Atendimento : pet
-    Atendimento "0..*" --> "0..*" Servico : servicos
+<p align="center">
+   <img width="1152" height="864" alt="image" src="https://github.com/user-attachments/assets/f52d26b6-96f2-462a-ad75-677c4863fa1f" />
+</p>
 
 ---
 
